@@ -235,7 +235,6 @@ Key statistics after cleaning:
 > Extending to multi-machine scheduling is a natural direction for future work
 
 ---
-
 ## Project Structure
 ```
 cloud-scheduler-ml/
@@ -254,17 +253,20 @@ cloud-scheduler-ml/
 ├── evaluation/
 │   └── metrics.py              # OPT lower bound + competitive ratio
 ├── models/                     # Saved trained models (generated)
+├── notebooks/
+│   └── 01_eda.ipynb            # Exploratory data analysis
+├── plots/                      # Generated visualizations
 ├── scripts/
 │   ├── clean_data.py           # Data cleaning pipeline
 │   ├── run_baselines.py        # Run baselines on full dataset
-│   └── run_comparison.py       # Run all schedulers + comparison
+│   ├── run_comparison.py       # Run all schedulers + comparison
+│   └── generate_plots.py       # Generate all plots
 ├── tests/
 │   ├── test_server.py          # Server class tests
 │   ├── test_schedulers.py      # Scheduler tests
 │   └── test_metrics.py         # Metrics tests
 ├── requirements.txt
 └── README.md
-```
 
 ---
 
