@@ -1,0 +1,18 @@
+# Data (too large for GitHub)
+data/raw/
+data/processed/
+models/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# PyCharm
+.idea/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# OS
+.DS_Store
