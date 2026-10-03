@@ -60,7 +60,7 @@ Competitive Ratio = Cost / OPT lower bound (closer to 1.0 is better).
 | Algorithm | Cost | Servers | Ratio | Duration Known? |
 |---|---|---|---|---|
 | OPT (lower bound) | 479.10 | — | 1.000 | — |
-| First Fit | 616.61 | 802 | 1.287 | ✅ Yes |
+| First Fit | 616.61 | 802 | 1.287 | ❌ NO |
 | Greedy *(published, ICDCN 2025)* | 611.56 | 915 | 1.277 | ✅ Yes |
 | Random Scheduler | 1745.37 | 455 | 3.643 | ❌ No |
 | **ML Greedy** | **728.94** | **1497** | **1.522** | ❌ No |
@@ -69,8 +69,11 @@ Competitive Ratio = Cost / OPT lower bound (closer to 1.0 is better).
 
 - **Greedy outperforms First Fit** (ratio 1.277 vs 1.287) when true duration 
   is known; confirming its theoretical advantage as a clairvoyant algorithm
-- **ML Greedy outperforms Random by 58%** (ratio 1.522 vs 3.643),
-  demonstrating that ML duration prediction provides genuine scheduling value
+- **ML Greedy's cost ratio is 58% lower than Random's** (1.522 vs 3.643).
+  Random uses made-up durations drawn from a Gaussian, so this shows that
+  predicted durations are far better than guessed ones. It is not a pure test
+  of prediction quality, because the two schedulers also use different
+  placement orders (Greedy's finishing-time order vs. first-fit order).
 - **The gap between ML Greedy (1.522) and Greedy (1.277)** represents the 
   cost of uncertainty; better predictions would close this gap further
 - **First Fit remains the strongest non-clairvoyant baseline**, 
@@ -117,7 +120,7 @@ superiority over First Fit. This provides a concrete, quantitative research
 direction: improve prediction quality until ML Greedy crosses below First Fit.
 
 ### 3. Time of Day Is The Strongest Duration Predictor
-Feature importance analysis reveals that `hour_of_day` alone explains 64% 
+Feature importance analysis reveals that `hour_of_day` alone explains 65% 
 of job duration variance; far more than resource dimensions (CPU, memory, 
 SSD, network). This suggests strong workload periodicity in Azure cloud 
 environments: jobs submitted at certain hours systematically run longer 
@@ -134,7 +137,7 @@ than others.
 
 ### 4. Temporal Concept Drift Hurts ML Performance
 With a realistic temporal train/test split (train on days 0-11, test on 
-days 11-14), model MAE increases from 1.79 to 2.30 hours,  a 22% 
+days 11-14), model MAE increases from 1.79 to 2.30 hours,  a 28% 
 degradation. This highlights temporal distribution shift as a key 
 challenge in online cloud scheduling systems, where workload patterns 
 evolve over time.
@@ -162,7 +165,7 @@ Raw Azure Trace (94,361 jobs)
   ML Pipeline                        Scheduling Simulation
   • Train Gradient Boosting          • First Fit (non-clairvoyant)
   • Predict log(duration)            • Greedy (clairvoyant)
-  • MAE = 1.79 hours                 • ML Greedy (predicted duration)
+  • MAE = 1.79 h (random split), 2.30 h (temporal split)                 • ML Greedy (predicted duration)
          │                           • Random (random duration)
          │                                     │
          └─────────────────────────────────────┘
@@ -188,6 +191,9 @@ server with sufficient capacity. Requires knowing true job duration.
 model to predict job duration at arrival time. Placement decisions 
 use predicted duration instead of true duration. Cost is evaluated 
 on true duration for fair comparison.
+Predictions are multiplied by a constant 0.72 before placement, to offset
+the model's systematic over-prediction of duration. This constant was set
+empirically. Tuning it on a separate validation window is future work.
 
 **Random Scheduler**:  Fair baseline for ML comparison. Predicts 
 duration randomly from a Gaussian distribution fitted to training 
